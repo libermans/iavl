@@ -64,6 +64,11 @@ func NewMutableTree(db dbm.DB, cacheSize int, skipFastStorageUpgrade bool, lg Lo
 	}
 }
 
+// GetStatistics returns the Statistics for this tree, or nil if not configured.
+func (tree *MutableTree) GetStatistics() *Statistics {
+	return tree.ndb.opts.Stat
+}
+
 // IsEmpty returns whether or not the tree has any keys. Only trees that are
 // not empty can be saved.
 func (tree *MutableTree) IsEmpty() bool {

@@ -614,11 +614,16 @@ func (ndb *nodeDB) startPruning() {
 				continue
 			}
 
+			pruneStart := time.Now()
 			if err := ndb.deleteVersionsTo(toVersion); err != nil {
 				ndb.logger.Error("Error while pruning", "err", err)
 				time.Sleep(1 * time.Second)
 				continue
 			}
+			pruneDuration := time.Since(pruneStart)
+			ndb.opts.Stat.SetLastPruneDuration(uint64(pruneDuration.Milliseconds()))
+			ndb.opts.Stat.IncPruneRunCount()
+			ndb.logger.Debug("async prune completed", "duration", pruneDuration, "toVersion", toVersion)
 
 			ndb.mtx.Lock()
 			if ndb.pruneVersion <= toVersion {

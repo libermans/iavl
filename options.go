@@ -15,6 +15,12 @@ type Statistics struct {
 
 	// Each time GetFastNode operation miss cache
 	fastCacheMissCnt uint64
+
+	// Async pruning timing (milliseconds of the last completed prune)
+	lastPruneDurationMs uint64
+
+	// Total async prune runs completed
+	pruneRunCount uint64
 }
 
 func (stat *Statistics) IncCacheHitCnt() {
@@ -59,6 +65,34 @@ func (stat *Statistics) GetFastCacheHitCnt() uint64 {
 
 func (stat *Statistics) GetFastCacheMissCnt() uint64 {
 	return atomic.LoadUint64(&stat.fastCacheMissCnt)
+}
+
+func (stat *Statistics) SetLastPruneDuration(ms uint64) {
+	if stat == nil {
+		return
+	}
+	atomic.StoreUint64(&stat.lastPruneDurationMs, ms)
+}
+
+func (stat *Statistics) IncPruneRunCount() {
+	if stat == nil {
+		return
+	}
+	atomic.AddUint64(&stat.pruneRunCount, 1)
+}
+
+func (stat *Statistics) GetLastPruneDurationMs() uint64 {
+	if stat == nil {
+		return 0
+	}
+	return atomic.LoadUint64(&stat.lastPruneDurationMs)
+}
+
+func (stat *Statistics) GetPruneRunCount() uint64 {
+	if stat == nil {
+		return 0
+	}
+	return atomic.LoadUint64(&stat.pruneRunCount)
 }
 
 func (stat *Statistics) Reset() {
